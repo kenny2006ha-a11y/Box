@@ -1,11 +1,13 @@
 name: Test Build
 
+
 on:
 #  push:
 #    branches:
 #      - main
 #  pull_request:
   workflow_dispatch:
+
 
 jobs:
   build:
@@ -28,7 +30,7 @@ jobs:
       - name: Build With Gradle
         run: |
           chmod +x gradlew
-          ./gradlew assembleGenericArmeabiNormalRelease assembleGenericArm64NormalRelease --build-cache --parallel --daemon --warning-mode all
+          ./gradlew assembleArmeabiGenericNormalRelease assembleArm64GenericNormalRelease --build-cache --parallel --daemon --warning-mode all
       - name: Prepare App
         run: |
           mkdir -p ${{ github.workspace }}/apk/
