@@ -17,6 +17,7 @@ import com.github.tvbox.osc.base.BaseActivity;
 import com.github.tvbox.osc.base.BaseLazyFragment;
 import com.github.tvbox.osc.ui.adapter.SettingMenuAdapter;
 import com.github.tvbox.osc.ui.adapter.SettingPageAdapter;
+import com.github.tvbox.osc.ui.fragment.AccountFragment;
 import com.github.tvbox.osc.ui.fragment.ModelSettingFragment;
 import com.github.tvbox.osc.util.AppManager;
 import com.github.tvbox.osc.util.HawkConfig;
@@ -114,15 +115,24 @@ public class SettingActivity extends BaseActivity {
         dnsOpt = Hawk.get(HawkConfig.DOH_URL, 0);
         List<String> sortList = new ArrayList<>();
         sortList.add("设置其他");
+        sortList.add("账号/会员");
         sortAdapter.setNewData(sortList);
         initViewPager();
     }
 
     private void initViewPager() {
         fragments.add(ModelSettingFragment.newInstance());
+        fragments.add(AccountFragment.newInstance());
         pageAdapter = new SettingPageAdapter(getSupportFragmentManager(), fragments);
         mViewPager.setAdapter(pageAdapter);
-        mViewPager.setCurrentItem(0);
+        int tab = getIntent().getIntExtra("tab", 0);
+        if (tab >= 0 && tab < fragments.size()) {
+            defaultSelected = tab;
+            sortFocused = tab;
+            mViewPager.setCurrentItem(tab, false);
+        } else {
+            mViewPager.setCurrentItem(0);
+        }
     }
 
     private final Runnable mDataRunnable = new Runnable() {

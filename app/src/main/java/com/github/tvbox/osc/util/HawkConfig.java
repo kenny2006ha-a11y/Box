@@ -18,6 +18,11 @@ public class HawkConfig {
     public static final String EPG_URL = "epg_url";
     public static final String EPG_HISTORY = "epg_history";
     public static final String PROXY_SERVER = "proxy_server";
+    // 会员/账号 (member-v1)
+    public static final String USER_TOKEN = "user_token";
+    public static final String USER_NAME = "user_name";
+    public static final String VIP_EXPIRE = "vip_expire";     // 会员到期时间戳(秒)
+    public static final String GOLD_BEANS = "gold_beans";      // 金豆余额
     // Settings
     public static final String DEBUG_OPEN = "debug_open";
     public static final String HOME_API = "home_api";
