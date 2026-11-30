@@ -63,6 +63,7 @@ import com.github.tvbox.osc.util.DefaultConfig;
 import com.github.tvbox.osc.util.FastClickCheckUtil;
 import com.github.tvbox.osc.util.FileUtils;
 import com.github.tvbox.osc.util.HawkConfig;
+import com.github.tvbox.osc.util.MemberApi;
 import com.github.tvbox.osc.util.LOG;
 import com.github.tvbox.osc.util.MD5;
 import com.github.tvbox.osc.viewmodel.SourceViewModel;
@@ -113,6 +114,8 @@ public class HomeActivity extends BaseActivity {
     private int sortFocused = 0;
     public View sortFocusView = null;
     private final Handler mHandler = new Handler();
+    private static final int REQUEST_LOGIN = 1001;
+    private static boolean loginGateShown = false;
     private long mExitTime = 0;
     private final Runnable mRunnable = new Runnable() {
         @SuppressLint({"DefaultLocale", "SetTextI18n"})
@@ -150,7 +153,22 @@ public class HomeActivity extends BaseActivity {
             Bundle bundle = intent.getExtras();
             useCacheConfig = bundle.getBoolean("useCache", false);
         }
+        // 会员登录门: 未登录先弹登录页(同一进程内只弹一次); 取消登录仍可浏览, 但播放会被拦截
+        if (!loginGateShown && MemberApi.getToken().isEmpty()) {
+            loginGateShown = true;
+            startActivityForResult(new Intent(mContext, LoginActivity.class), REQUEST_LOGIN);
+            return;
+        }
         initData();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_LOGIN) {
+            // 无论登录成功还是取消, 都继续加载首页(未登录仅禁止播放)
+            initData();
+        }
     }
 
     // takagen99: Added to allow read string
@@ -453,7 +471,22 @@ public class HomeActivity extends BaseActivity {
                 LOG.e("无");
             }
             if (Hawk.get(HawkConfig.HOME_DEFAULT_SHOW, false)) {
-                jumpActivity(LivePlayActivity.class);
+                // 直播入口同样需要会员
+                MemberApi.ensureVip(new MemberApi.VipCallback() {
+                    @Override
+                    public void onResult(boolean isVip) {
+                        if (isVip) {
+                            jumpActivity(LivePlayActivity.class);
+                        } else {
+                            Toast.makeText(HomeActivity.this, "直播需要会员, 请先开通会员", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onError(String msg) {
+                        Toast.makeText(HomeActivity.this, "验证会员失败: " + msg, Toast.LENGTH_SHORT).show();
+                    }
+                });
             }         
             return;
         }
