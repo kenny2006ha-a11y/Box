@@ -52,9 +52,11 @@ import com.github.tvbox.osc.ui.adapter.SeriesGroupAdapter;
 import com.github.tvbox.osc.ui.dialog.DescDialog;
 import com.github.tvbox.osc.ui.dialog.PushDialog;
 import com.github.tvbox.osc.ui.dialog.QuickSearchDialog;
+import com.github.tvbox.osc.ui.dialog.TipDialog;
 import com.github.tvbox.osc.ui.fragment.PlayFragment;
 import com.github.tvbox.osc.util.FastClickCheckUtil;
 import com.github.tvbox.osc.util.HawkConfig;
+import com.github.tvbox.osc.util.MemberApi;
 import com.github.tvbox.osc.util.ImgUtil;
 import com.github.tvbox.osc.util.SearchHelper;
 import com.github.tvbox.osc.util.StringUtils;
@@ -167,6 +169,7 @@ public class DetailActivity extends BaseActivity {
      * 是否开启后台播放标记,不在广播开启,onPause根据标记开启
      */
     boolean openBackgroundPlay;
+    private TipDialog vipDialog;
 
     public static int getNum(String str) {
         try {
@@ -559,6 +562,54 @@ public class DetailActivity extends BaseActivity {
     }
 
     private void jumpToPlay() {
+        if (vodInfo != null && vodInfo.seriesMap.get(vodInfo.playFlag).size() > 0) {
+            MemberApi.ensureVip(new MemberApi.VipCallback() {
+                @Override
+                public void onResult(boolean isVip) {
+                    if (isVip) {
+                        doJumpToPlay();
+                    } else {
+                        showVipDialog();
+                    }
+                }
+
+                @Override
+                public void onError(String msg) {
+                    Toast.makeText(DetailActivity.this, "验证会员失败: " + msg + ", 请检查网络", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+    }
+
+    private void showVipDialog() {
+        if (vipDialog != null && vipDialog.isShowing()) return;
+        vipDialog = new TipDialog(mContext, "播放需要会员, 请先开通会员或兑换卡密", "取消", "去开通", new TipDialog.OnListener() {
+            @Override
+            public void left() {
+                if (vipDialog != null) vipDialog.hide();
+            }
+
+            @Override
+            public void right() {
+                if (vipDialog != null) vipDialog.hide();
+                openAccount();
+            }
+
+            @Override
+            public void cancel() {
+                if (vipDialog != null) vipDialog.hide();
+            }
+        });
+        vipDialog.show();
+    }
+
+    private void openAccount() {
+        Bundle bundle = new Bundle();
+        bundle.putInt("tab", 1);
+        jumpActivity(SettingActivity.class, bundle);
+    }
+
+    private void doJumpToPlay() {
         if (vodInfo != null && vodInfo.seriesMap.get(vodInfo.playFlag).size() > 0) {
             preFlag = vodInfo.playFlag;
             Bundle bundle = new Bundle();
