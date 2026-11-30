@@ -19,8 +19,8 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-  - name: Create local.properties
-          run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Create local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
       - name: Build With Gradle
         run: |
           chmod +x gradlew
