@@ -12,8 +12,7 @@ import com.github.tvbox.osc.util.MemberApi;
 
 /**
  * 账号登录/注册 (member-v1)
- * 成功后保存 token 与用户信息到 Hawk, 返回 RESULT_OK; 按返回键取消则返回 RESULT_CANCELED,
- * 首页仍可浏览, 但播放会被会员拦截
+ * 登录为强制: 未登录不能进首页; 按返回键不关闭登录页, 必须登录或注册成功
  */
 public class LoginActivity extends BaseActivity {
     private EditText etUsername;
@@ -47,6 +46,12 @@ public class LoginActivity extends BaseActivity {
                 doRegister();
             }
         });
+    }
+
+    @Override
+    public void onBackPressed() {
+        // 强制登录: 返回键不关闭登录页, 提示后停留在登录页
+        Toast.makeText(this, "请先登录或注册账号", Toast.LENGTH_SHORT).show();
     }
 
     private void doLogin() {

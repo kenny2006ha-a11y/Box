@@ -153,7 +153,7 @@ public class HomeActivity extends BaseActivity {
             Bundle bundle = intent.getExtras();
             useCacheConfig = bundle.getBoolean("useCache", false);
         }
-        // 会员登录门: 未登录先弹登录页(同一进程内只弹一次); 取消登录仍可浏览, 但播放会被拦截
+        // 会员登录门(强制): 未登录先弹登录页(同一进程内只弹一次); 未登录成功则退出, 不能进首页
         if (!loginGateShown && MemberApi.getToken().isEmpty()) {
             loginGateShown = true;
             startActivityForResult(new Intent(mContext, LoginActivity.class), REQUEST_LOGIN);
@@ -166,8 +166,12 @@ public class HomeActivity extends BaseActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_LOGIN) {
-            // 无论登录成功还是取消, 都继续加载首页(未登录仅禁止播放)
-            initData();
+            // 登录为强制: 仅登录成功(RESULT_OK)才加载首页, 否则直接退出
+            if (resultCode == RESULT_OK) {
+                initData();
+            } else {
+                finish();
+            }
         }
     }
 
